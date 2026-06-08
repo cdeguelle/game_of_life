@@ -7,14 +7,7 @@ A terminal-based Conway's Game of Life simulation written in Rust, with interact
 
 ## Preview
 
-```
-█ █  ██   █    █  █
- █  █  █ █ █  ██ █
-█ █  ██   █    █  █
-╔════════════════════════════════════════════════════════════════════════════════════╗
-║ Generation: 42 │ Alive: 1234 │ Delay: 100ms │ [E]dit [P]ause [R]eset [Q]uit [+/-]  ║
-╚════════════════════════════════════════════════════════════════════════════════════╝
-```
+![screenshot](screenshot_preview.png)
 
 ## Features
 
@@ -44,7 +37,7 @@ A terminal-based Conway's Game of Life simulation written in Rust, with interact
 Make sure you have [Rust](https://rustup.rs/) installed, then:
 
 ```bash
-git clone https://github.com/your-username/game_of_life
+git clone https://github.com/cdeguelle/game_of_life
 cd game_of_life
 cargo run --release
 ```
@@ -53,7 +46,7 @@ cargo run --release
 
 Create a `pattern.txt` file in the project root using `.` for dead cells and `O` for alive cells:
 
-```
+```txt
 .O.
 ..O
 OOO
