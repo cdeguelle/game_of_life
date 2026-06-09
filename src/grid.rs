@@ -7,6 +7,8 @@ use crossterm::style::{self, Stylize};
 pub struct Grid {
     pub width: usize,
     pub height: usize,
+    pub birth: Vec<usize>,
+    pub survive: Vec<usize>,
     cells: Vec<bool>,
 }
 
@@ -15,6 +17,8 @@ impl Grid {
         Self {
             width,
             height,
+            birth: vec![3],
+            survive: vec![2, 3],
             cells: vec![false; width * height],
         }
     }
@@ -34,8 +38,8 @@ impl Grid {
         });
     }
 
-    pub fn display(&self, cursor_pos: Option<(usize, usize)>) {
-        stdout().execute(cursor::MoveTo(0, 0)).unwrap();
+    pub fn display(&self, cursor_pos: Option<(usize, usize)>) -> Result<(), Box<dyn std::error::Error>> {
+        stdout().execute(cursor::MoveTo(0, 0))?;
         for y in 0..self.height {
             for x in 0..self.width {
                 let cell_char = if self.get_cell(x, y) { "█" } else { " " };
@@ -55,6 +59,7 @@ impl Grid {
             }
             print!("\r\n");
         }
+        Ok(())
     }
 
     pub fn count_live_neighbors(&self, x: usize, y: usize) -> usize {
@@ -81,8 +86,8 @@ impl Grid {
                 let live_neighbors = self.count_live_neighbors(x, y);
                 let idx = y * self.width + x;
                 new_cells[idx] = match (self.cells[idx], live_neighbors) {
-                    (true, 2) | (true, 3) => true,
-                    (false, 3) => true,
+                    (true, n) if self.survive.contains(&n) => true,
+                    (false, n) if self.birth.contains(&n) => true,
                     _ => false,
                 };
             }
@@ -94,8 +99,20 @@ impl Grid {
         self.cells.iter().filter(|&&cell| cell).count()
     }
 
-    pub fn load_pattern(&mut self, path: &str) {
-        let content = fs::read_to_string(path).expect("Failed to read pattern file");
+    pub fn save(&self, path: &str) -> Result<(), Box<dyn std::error::Error>> {
+        let mut content = String::new();
+        for y in 0..self.height {
+            for x in 0..self.width {
+                content.push(if self.get_cell(x, y) { 'O' } else { '.' });
+            }
+            content.push('\n');
+        }
+        fs::write(path, content)?;
+        Ok(())
+    }
+
+    pub fn load(&mut self, path: &str) -> Result<(), Box<dyn std::error::Error>> {
+        let content = fs::read_to_string(path)?;
         for (y, line) in content.lines().enumerate() {
             for (x, ch) in line.chars().enumerate() {
                 if x < self.width && y < self.height {
@@ -103,5 +120,6 @@ impl Grid {
                 }
             }
         }
+        Ok(())
     }
 }
